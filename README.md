@@ -40,37 +40,73 @@ Tailwind CSS v4.
 
 **Empresa:** Chamo Import S.R.L. · **WhatsApp / Tel:** +51 959 723 602 · Lima, Perú
 
-## 📂 Estructura del proyecto
+## 📚 Documentación: división y rutas
+
+Toda la documentación técnica está consolidada en **un solo archivo**:
+
+> **[`DOCUMENTACION_TECNICA.md`](./DOCUMENTACION_TECNICA.md)** — fuente única de verdad.
+> Incluye portada, aviso legal de uso restringido, índice con pautas por sección,
+> el apartado **“No tocar si no se sabe”**, arquitectura, modelos de datos, contratos
+> HTTP, los 42 `TODO Backend` y el diseño de integración con el ERP/POS.
+
+### Rutas de los documentos
+
+| Ruta | Qué contiene | Estado |
+| --- | --- | --- |
+| [`DOCUMENTACION_TECNICA.md`](./DOCUMENTACION_TECNICA.md) | Documento técnico único: portada, legal, índice, zonas protegidas, stack, rutas, modelos, persistencia, auth, contratos, deuda y ERP | ✅ **Oficial — manda sobre los demás** |
+| [`README.md`](./README.md) | Este archivo: presentación rápida, stack, arranque y mapa de documentación | ✅ Vigente |
+| [`docs/cambios/`](./docs/cambios/) + [`_plantilla.md`](./docs/cambios/_plantilla.md) | Bitácora histórica: qué había antes / qué cambió por solicitud | 📜 Histórico (no reemplaza al documento técnico) |
+| [`docs/SUGERENCIAS.md`](./docs/SUGERENCIAS.md) | Backlog de mejoras y deuda (formato anterior) | 🗄️ Legacy |
+| [`docs/MANUAL.md`](./docs/MANUAL.md) | Manual técnico + de usuario (formato anterior) | 🗄️ Legacy |
+| [`docs/README.md`](./docs/README.md) | Reglas del proceso anterior (3 secciones) | 🗄️ Legacy |
+| [`docs/backend-handoff/`](./docs/backend-handoff/) | Mapa de conexión pieza → endpoint (formato anterior) | 🗄️ Legacy |
+| [`FRONTEND_DOCUMENTATION.md`](./FRONTEND_DOCUMENTATION.md), [`API_CONTRACT.md`](./API_CONTRACT.md), [`API_CONTRACT_TIENDA.md`](./API_CONTRACT_TIENDA.md) | Contratos y referencias previas, ya absorbidas | 🗄️ Legacy |
+| [`CLAUDE.md`](./CLAUDE.md) + [`AGENTS.md`](./AGENTS.md) | Memoria de agentes / reglas de Next.js 16 | 🧠 Apoyo (no sustituye al documento técnico) |
+| `app/`, `components/`, `data/`, `lib/`, `services/`, `types/`, `tests/`, `public/images/` | Código fuente, tipos, datos y assets | 💻 No son documentación |
+
+> Si hay contradicción entre un archivo legacy y `DOCUMENTACION_TECNICA.md`, **manda el documento técnico**. Todo cambio de código, texto o imagen debe actualizarlo en el mismo commit (según §0.2 del documento).
+
+### Índice interno del documento técnico
+
+| Sección | Contenido |
+| --- | --- |
+| Portada / Legal / Índice / No tocar | Identidad CHAMO IMPORT S.R.L., uso restringido, pautas por sección y zonas protegidas |
+| §0 | Cómo usar el documento, precedencia y comandos de auditoría |
+| §1 | Resumen ejecutivo y verificación (build ✅, 31 tests ✅, 2 warnings) |
+| §2–§3 | Stack, entorno, puesta en marcha |
+| §4–§5 | Mapa del código, arquitectura en runtime y rutas de la app |
+| §6–§7 | Modelos de datos y estado real de la persistencia |
+| §8–§9 | Autenticación/permisos y contrato HTTP (panel + tienda) |
+| §10–§11 | Los 42 `TODO Backend`, deuda y riesgos |
+| §12 | Integración futura con ERP/POS de tercero |
+| §13–§15 | Manual operativo, checklist de producción y apéndice (Git/verificación/glosario) |
+
+### Rutas de la aplicación (resumen)
+
+El detalle completo está en **§5** de `DOCUMENTACION_TECNICA.md`.
+
+| Grupo | Ejemplos |
+| --- | --- |
+| Públicas estáticas | `/`, `/carrito`, `/categorias`, `/comparar`, `/contacto`, `/cotizar`, `/cuenta`, `/favoritos`, `/login`, `/nosotros`, `/terminos`, `/privacidad` |
+| Públicas dinámicas | `/catalogo`, `/categorias/[slug]`, `/ofertas` |
+| Fichas SSG | `/producto/[id]` — 22 productos generados en build |
+| API propia | `GET /api/productos?q=&category=&brand=` |
+| Panel protegido | `/admin`, `/admin/productos`, `/admin/pedidos`, `/admin/usuarios`, `/admin/roles`, `/admin/categorias`, `/admin/marcas`, `/admin/ofertas`, `/admin/banners`, `/admin/equipo`, `/admin/ajustes`, `/admin/reportes` |
+| Login del panel | `/admin/login` → redirige al modal `/login` |
+
+## 📂 Estructura del código
 
 ```
-FRONTEND_DOCUMENTATION.md  # Referencia única: variables por componente + cómo conectar el backend + manual de uso
-API_CONTRACT.md        # Especificación HTTP exacta del panel admin (para backend)
-app/                  # App Router (páginas y layout)
-components/            # UI reutilizable (Navbar, Footer, Slider, Auth, etc.)
-data/                  # Contenido tipado (slider, home, productos)
-docs/                  # Documentación viva en 3 secciones fijas
-  cambios/             # 1. Cambios — historial antes/después por solicitud
-  SUGERENCIAS.md        # 2. Sugerencias de cambios (backlog vivo)
-  MANUAL.md             # 3. Documentación técnica + manual de usuario
-public/images/         # Slider, logo e íconos
+app/                  # App Router (páginas, layouts, Server Actions, /api)
+components/           # UI reutilizable y providers globales
+data/                 # Contenido tipado (slider, home, productos, contacto)
+lib/                  # auth, cms, permisos, formato
+services/adminApi.ts  # Cliente MOCK del panel (23 de los 42 TODO Backend del repo)
+types/admin.ts        # Contrato TS del panel
+tests/                # smoke.test.ts (31 tests)
+docs/cambios/         # Bitácora histórica (ver tabla de rutas arriba)
+public/images/        # Slider, logo e íconos
 ```
-
-**¿Vas a conectar el backend?** Empieza por
-[`FRONTEND_DOCUMENTATION.md`](./FRONTEND_DOCUMENTATION.md) — qué variable usa cada
-componente, de dónde sale cada dato hoy, cómo enchufar cada pieza, y el manual de uso
-completo (tienda + panel admin). El contrato HTTP exacto del panel está en
-[`API_CONTRACT.md`](./API_CONTRACT.md).
-
-Documentación del proceso (3 secciones, ver [`docs/README.md`](./docs/README.md)):
-
-1. **Cambios** → [`docs/cambios/`](./docs/cambios/)
-2. **Sugerencias** → [`docs/SUGERENCIAS.md`](./docs/SUGERENCIAS.md)
-3. **Documentación técnica y manual de usuario** → [`docs/MANUAL.md`](./docs/MANUAL.md)
-
-Memoria de agentes: [`CLAUDE.md`](./CLAUDE.md) + [`AGENTS.md`](./AGENTS.md).
-
-Cada cambio del proyecto —código, texto o incluso una sola imagen— debe dejar nota en
-`docs/cambios/` y actualizar `docs/MANUAL.md` / `docs/SUGERENCIAS.md` si corresponde.
 
 ## 🚀 Empezar
 
@@ -89,7 +125,8 @@ actualiza automáticamente al editar los archivos en `app/`.
 ```bash
 npm run build    # build de producción
 npm run start    # sirve el build de producción
-npm run lint      # ESLint
+npm run lint     # ESLint
+npm test         # Vitest (31 tests)
 ```
 
 ## 🔀 Flujo de trabajo con Git
@@ -100,8 +137,9 @@ git commit -m "mensaje descriptivo"
 git push
 ```
 
-Cada cambio funcional se documenta según el flujo de [`docs/README.md`](./docs/README.md)
-y se registra en [`docs/cambios/`](./docs/cambios/) (plantilla:
+Cada cambio funcional se documenta en **[`DOCUMENTACION_TECNICA.md`](./DOCUMENTACION_TECNICA.md)**
+(según la sección que corresponda, ver §0.2) y, si aplica, se registra en la bitácora
+[`docs/cambios/`](./docs/cambios/) (plantilla:
 [`docs/cambios/_plantilla.md`](./docs/cambios/_plantilla.md)).
 
 ## 📄 Licencia
